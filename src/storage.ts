@@ -70,10 +70,7 @@ export function loadState(storage: StorageLike | null): GameState {
   return createState();
 }
 
-export function saveState(
-  storage: StorageLike | null,
-  state: GameState,
-): void {
+export function saveState(storage: StorageLike | null, state: GameState): void {
   try {
     storage?.setItem(KEY, JSON.stringify(state));
   } catch {

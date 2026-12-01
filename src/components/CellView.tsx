@@ -1,4 +1,7 @@
 import type { MouseEvent } from 'react';
+import type { Skin } from '../api/skinsApi.ts';
+import { useSkin } from '../context/SkinContext.tsx';
+import { SIZE } from '../rules.ts';
 import type { Cell } from '../types.ts';
 
 interface CellViewProps {
@@ -8,12 +11,10 @@ interface CellViewProps {
   onFlag: (index: number) => void;
 }
 
-function getLabel(cell: Cell): string {
-  if (cell.rev) {
-    if (cell.mine) return '💣';
-    return cell.cnt > 0 ? String(cell.cnt) : '';
-  }
-  return cell.flag ? '🚩' : '';
+function getLabel(cell: Cell, skin: Skin): string {
+  if (cell.rev)
+    return cell.mine ? skin.mine : cell.cnt > 0 ? String(cell.cnt) : '';
+  return cell.flag ? skin.flag : '';
 }
 
 function getClassName(cell: Cell): string {
@@ -22,6 +23,7 @@ function getClassName(cell: Cell): string {
 }
 
 export function CellView({ cell, index, onReveal, onFlag }: CellViewProps) {
+  const skin = useSkin();
   const handleContextMenu = (event: MouseEvent<HTMLDivElement>) => {
     event.preventDefault();
     onFlag(index);
@@ -29,11 +31,13 @@ export function CellView({ cell, index, onReveal, onFlag }: CellViewProps) {
 
   return (
     <div
+      role="button"
+      aria-label={`Cell ${Math.floor(index / SIZE) + 1} ${(index % SIZE) + 1}`}
       className={getClassName(cell)}
       onClick={() => onReveal(index)}
       onContextMenu={handleContextMenu}
     >
-      {getLabel(cell)}
+      {getLabel(cell, skin)}
     </div>
   );
 }

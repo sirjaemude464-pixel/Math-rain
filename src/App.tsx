@@ -3,12 +3,13 @@ import { Board } from './components/Board.tsx';
 import { FlagList } from './components/FlagList.tsx';
 import { Header } from './components/Header.tsx';
 import { NameInput } from './components/NameInput.tsx';
-import { useGame } from './hooks/useGame.ts';
+import { SkinPicker } from './components/SkinPicker.tsx';
+import { ThemeToggle } from './components/ThemeToggle.tsx';
+import { useGameContext } from './context/GameContext.tsx';
 import { flagsLeft } from './rules.ts';
 
 export function App() {
-  const { state, dispatch } = useGame();
-
+  const { state, dispatch } = useGameContext();
   const reveal = useCallback(
     (i: number) => dispatch({ type: 'reveal', i }),
     [dispatch],
@@ -26,6 +27,7 @@ export function App() {
   return (
     <>
       <h1>Minesweeper</h1>
+      <ThemeToggle />
       <NameInput value={state.name} onChange={rename} />
       <div className="container">
         <Header
@@ -36,6 +38,7 @@ export function App() {
         <Board cells={state.board} onReveal={reveal} onFlag={flag} />
       </div>
       <FlagList cells={state.board} />
+      <SkinPicker />
     </>
   );
 }

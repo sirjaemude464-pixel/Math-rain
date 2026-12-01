@@ -27,6 +27,14 @@ const schema = z.object({
   name: z.string().max(MAX_NAME_LENGTH),
 });
 
+export function getStorage(): StorageLike | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
 function isConsistent(board: Cell[]): boolean {
   return (
     board.filter((c) => c.mine).length === MINES &&
@@ -36,22 +44,38 @@ function isConsistent(board: Cell[]): boolean {
   );
 }
 
-export function loadState(storage: StorageLike): GameState {
+function statusMatches(board: Cell[], status: GameState['status']): boolean {
+  const lost = board.some((c) => c.mine && c.rev);
+  const won = !lost && board.every((c) => c.mine || c.rev);
+  const expected = lost ? 'lost' : won ? 'won' : 'playing';
+  return status === expected;
+}
+
+export function loadState(storage: StorageLike | null): GameState {
   try {
-    const raw = storage.getItem(KEY);
-    if (raw === null) return createState();
+    const raw = storage?.getItem(KEY);
+    if (raw === null || raw === undefined) return createState();
     const result = schema.safeParse(JSON.parse(raw));
-    if (result.success && isConsistent(result.data.board)) return result.data;
-    storage.removeItem(KEY);
+    if (
+      result.success &&
+      isConsistent(result.data.board) &&
+      statusMatches(result.data.board, result.data.status)
+    ) {
+      return result.data;
+    }
+    storage?.removeItem(KEY);
   } catch {
     return createState();
   }
   return createState();
 }
 
-export function saveState(storage: StorageLike, state: GameState): void {
+export function saveState(
+  storage: StorageLike | null,
+  state: GameState,
+): void {
   try {
-    storage.setItem(KEY, JSON.stringify(state));
+    storage?.setItem(KEY, JSON.stringify(state));
   } catch {
     return;
   }

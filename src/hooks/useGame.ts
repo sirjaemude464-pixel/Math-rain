@@ -1,15 +1,15 @@
 import { useEffect, useReducer } from 'react';
 import { gameReducer } from '../reducer.ts';
-import { loadState, saveState } from '../storage.ts';
+import { getStorage, loadState, saveState } from '../storage.ts';
 import type { GameState } from '../types.ts';
 
-const initGame = (): GameState => loadState(localStorage);
+const initGame = (): GameState => loadState(getStorage());
 
 export function useGame() {
   const [state, dispatch] = useReducer(gameReducer, undefined, initGame);
 
   useEffect(() => {
-    saveState(localStorage, state);
+    saveState(getStorage(), state);
   }, [state]);
 
   return { state, dispatch };

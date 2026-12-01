@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MINES, buildState, neighbors } from '../src/rules.ts';
-import { KEY, loadState, saveState } from '../src/storage.ts';
+import { KEY, getStorage, loadState, saveState } from '../src/storage.ts';
 import type { StorageLike } from '../src/storage.ts';
 import type { GameState } from '../src/types.ts';
 
@@ -69,4 +69,29 @@ test('a broken storage does not crash the game', () => {
   };
   assert.ok(isFresh(loadState(broken)));
   assert.doesNotThrow(() => saveState(broken, buildState(TEN)));
+});
+
+test('a saved win without opened cells is rejected', () => {
+  const fake = { ...buildState(TEN), status: 'won' as const };
+  const storage = memoryStorage(JSON.stringify(fake));
+  assert.ok(isFresh(loadState(storage)));
+});
+
+test('a saved loss without an opened mine is rejected', () => {
+  const fake = { ...buildState(TEN), status: 'lost' as const };
+  const storage = memoryStorage(JSON.stringify(fake));
+  assert.ok(isFresh(loadState(storage)));
+});
+
+test('a real win is restored', () => {
+  const s = buildState(TEN, 'Ann');
+  for (const c of s.board) if (!c.mine) c.rev = true;
+  s.status = 'won';
+  const storage = memoryStorage(JSON.stringify(s));
+  assert.deepEqual(loadState(storage), s);
+});
+
+test('missing storage starts a fresh game', () => {
+  assert.ok(isFresh(loadState(null)));
+  assert.equal(getStorage(), null);
 });

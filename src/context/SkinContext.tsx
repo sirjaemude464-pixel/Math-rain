@@ -3,16 +3,24 @@ import { DEFAULT_SKIN, type Skin } from '../api/skinsApi.ts';
 import { useSkins } from '../hooks/useSkins.ts';
 import { useSettings } from './SettingsContext.tsx';
 
-const Ctx = createContext<Skin>(DEFAULT_SKIN);
+type Value = ReturnType<typeof useSkins> & { skin: Skin };
+
+const Ctx = createContext<Value | null>(null);
 
 export function SkinProvider({ children }: { children: ReactNode }) {
   const { skinId } = useSettings();
-  const { state } = useSkins('');
+  const { state, retry } = useSkins('');
   const skin =
     state.status === 'ready'
       ? (state.skins.find((s) => s.id === skinId) ?? DEFAULT_SKIN)
       : DEFAULT_SKIN;
-  return <Ctx.Provider value={skin}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ state, retry, skin }}>{children}</Ctx.Provider>;
 }
 
-export const useSkin = (): Skin => useContext(Ctx);
+export function useSkinList(): Value {
+  const value = useContext(Ctx);
+  if (!value) throw new Error('SkinProvider is missing');
+  return value;
+}
+
+export const useSkin = (): Skin => useSkinList().skin;

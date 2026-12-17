@@ -1,12 +1,21 @@
 import { useState } from 'react';
 import { useSettings } from '../context/SettingsContext.tsx';
+import { useSkinList } from '../context/SkinContext.tsx';
 import { useSkins } from '../hooks/useSkins.ts';
-
-const CATEGORIES = ['', 'nature', 'space'];
 
 export function SkinPicker() {
   const [category, setCategory] = useState('');
-  const { state, retry } = useSkins(category);
+  const all = useSkinList();
+  const filtered = useSkins(category, category !== '');
+  const { state } = category ? filtered : all;
+  const categories =
+    all.state.status === 'ready'
+      ? ['', ...new Set(all.state.skins.map((s) => s.category).filter(Boolean))]
+      : [''];
+  const retry = () => {
+    if (all.state.status === 'error') all.retry();
+    if (category) filtered.retry();
+  };
   const { skinId, update } = useSettings();
 
   return (
@@ -17,7 +26,7 @@ export function SkinPicker() {
         value={category}
         onChange={(e) => setCategory(e.target.value)}
       >
-        {CATEGORIES.map((c) => (
+        {categories.map((c) => (
           <option key={c} value={c}>
             {c || 'all'}
           </option>

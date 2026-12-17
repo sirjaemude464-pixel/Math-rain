@@ -5,11 +5,12 @@ export type SkinsState =
   | { status: 'loading' | 'error' | 'empty' }
   | { status: 'ready'; skins: Skin[] };
 
-export function useSkins(category: string) {
+export function useSkins(category: string, enabled = true) {
   const [state, setState] = useState<SkinsState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     setState({ status: 'loading' });
     fetchSkins(category, controller.signal)
@@ -23,7 +24,7 @@ export function useSkins(category: string) {
         if (!controller.signal.aborted) setState({ status: 'error' });
       });
     return () => controller.abort();
-  }, [category, attempt]);
+  }, [category, enabled, attempt]);
 
   return { state, retry: () => setAttempt((n) => n + 1) };
 }

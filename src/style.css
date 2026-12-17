@@ -96,3 +96,6 @@ input {
 [data-theme='dark'] .cell.revealed {
   background: #262626;
 }
+[data-theme='dark'] .cell.revealed {
+  color: #eee;
+}

@@ -103,3 +103,7 @@ nav a[aria-current='page'] {
   font-weight: bold;
   text-decoration: none;
 }
+a,
+a:visited {
+  color: #9ad1ff;
+}

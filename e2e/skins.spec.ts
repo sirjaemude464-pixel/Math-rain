@@ -11,7 +11,7 @@ test('a failed load can be retried without reloading the page', async ({
   await page.route(SKINS, (route) =>
     failing ? route.fulfill({ status: 500, body: '{}' }) : route.continue(),
   );
-  await page.goto('/');
+  await page.goto('/skins');
   await expect(page.getByRole('alert')).toBeVisible();
   failing = false;
   await page.getByRole('button', { name: 'Retry' }).click();
@@ -27,7 +27,7 @@ test('fast category changes show the latest choice', async ({ page }) => {
     }
     await route.continue().catch(() => undefined);
   });
-  await page.goto('/');
+  await page.goto('/skins');
   const select = page.getByRole('combobox', { name: 'Category' });
   await select.selectOption('nature');
   await select.selectOption('space');

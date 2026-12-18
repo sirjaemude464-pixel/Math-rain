@@ -99,3 +99,7 @@ input {
 [data-theme='dark'] .cell.revealed {
   color: #eee;
 }
+nav a[aria-current='page'] {
+  font-weight: bold;
+  text-decoration: none;
+}

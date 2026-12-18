@@ -1,17 +1,17 @@
-import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { useSettings } from '../context/SettingsContext.tsx';
 import { useSkinList } from '../context/SkinContext.tsx';
 import { useSkins } from '../hooks/useSkins.ts';
 
 export function SkinPicker() {
-  const [category, setCategory] = useState('');
+  const [params, setParams] = useSearchParams();
+  const category = params.get('category') ?? '';
   const all = useSkinList();
   const filtered = useSkins(category, category !== '');
   const { state } = category ? filtered : all;
-  const categories =
-    all.state.status === 'ready'
-      ? ['', ...new Set(all.state.skins.map((s) => s.category).filter(Boolean))]
-      : [''];
+  const known =
+    all.state.status === 'ready' ? all.state.skins.map((s) => s.category) : [];
+  const categories = [...new Set(['', ...known, category])];
   const retry = () => {
     if (all.state.status === 'error') all.retry();
     if (category) filtered.retry();
@@ -24,7 +24,11 @@ export function SkinPicker() {
       <select
         aria-label="Category"
         value={category}
-        onChange={(e) => setCategory(e.target.value)}
+        onChange={(e) =>
+          setParams(e.target.value ? { category: e.target.value } : {}, {
+            replace: true,
+          })
+        }
       >
         {categories.map((c) => (
           <option key={c} value={c}>
@@ -49,7 +53,13 @@ export function SkinPicker() {
                 onClick={() => update({ skinId: s.id })}
               >
                 {s.mine} {s.flag} {s.name}
-              </button>
+              </button>{' '}
+              <Link
+                to={`/skins/${encodeURIComponent(s.id)}`}
+                state={{ search: params.toString() }}
+              >
+                Open {s.name}
+              </Link>
             </li>
           ))}
         </ul>

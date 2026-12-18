@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router';
 import './style.css';
 import { App } from './App.tsx';
 import { GameProvider } from './context/GameContext.tsx';
@@ -14,7 +15,9 @@ createRoot(root).render(
     <SettingsProvider>
       <SkinProvider>
         <GameProvider>
-          <App />
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
         </GameProvider>
       </SkinProvider>
     </SettingsProvider>

@@ -1,5 +1,6 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { fetchSkins, type Skin } from '../../src/api/skinsApi.ts';
 import { SkinPicker } from '../../src/components/SkinPicker.tsx';
@@ -29,7 +30,9 @@ const renderPicker = () =>
   render(
     <SettingsProvider>
       <SkinProvider>
-        <SkinPicker />
+        <MemoryRouter>
+          <SkinPicker />
+        </MemoryRouter>
         <Probe />
       </SkinProvider>
     </SettingsProvider>,

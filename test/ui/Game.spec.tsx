@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { MemoryRouter } from 'react-router';
 import { App } from '../../src/App.tsx';
 import { GameProvider } from '../../src/context/GameContext.tsx';
 import { SettingsProvider } from '../../src/context/SettingsContext.tsx';
@@ -19,7 +20,9 @@ beforeEach(() => {
     <SettingsProvider>
       <SkinProvider>
         <GameProvider>
-          <App />
+          <MemoryRouter>
+            <App />
+          </MemoryRouter>
         </GameProvider>
       </SkinProvider>
     </SettingsProvider>,

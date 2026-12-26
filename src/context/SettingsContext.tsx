@@ -20,30 +20,41 @@ type Value = Settings & { update: (patch: Partial<Settings>) => void };
 const DEFAULTS: Settings = { theme: 'light', skinId: 'default' };
 const Ctx = createContext<Value | null>(null);
 
-function load(): Settings {
+function load(fallback: Settings = DEFAULTS): Settings {
   try {
     const raw = getStorage()?.getItem(SETTINGS_KEY);
     const result = schema.safeParse(raw ? JSON.parse(raw) : null);
-    return result.success ? result.data : DEFAULTS;
+    return result.success ? result.data : fallback;
   } catch {
-    return DEFAULTS;
+    return fallback;
   }
 }
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState(load);
+  const [settings, setSettings] = useState(() => load());
 
   useEffect(() => {
     document.documentElement.dataset.theme = settings.theme;
-    try {
-      getStorage()?.setItem(SETTINGS_KEY, JSON.stringify(settings));
-    } catch {
-      return;
-    }
-  }, [settings]);
+  }, [settings.theme]);
+
+  useEffect(() => {
+    const sync = (e: StorageEvent) => {
+      if (e.key === SETTINGS_KEY) setSettings((s) => load(s));
+    };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, []);
 
   const update = (patch: Partial<Settings>) =>
-    setSettings((s) => ({ ...s, ...patch }));
+    setSettings((s) => {
+      const next = { ...load(s), ...patch };
+      try {
+        getStorage()?.setItem(SETTINGS_KEY, JSON.stringify(next));
+      } catch {
+        return next;
+      }
+      return next;
+    });
   return (
     <Ctx.Provider value={{ ...settings, update }}>{children}</Ctx.Provider>
   );

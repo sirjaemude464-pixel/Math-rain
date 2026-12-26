@@ -4,21 +4,22 @@ import { useSkinList } from '../context/SkinContext.tsx';
 
 export function SkinPage() {
   const { id } = useParams();
-  const { state, retry } = useSkinList();
+  const { state, retry, skins } = useSkinList();
   const { skinId, update } = useSettings();
   const search: string = useLocation().state?.search ?? '';
   const list = { pathname: '/skins', search };
 
-  if (state.status === 'loading') return <p role="status">Loading skin…</p>;
-  if (state.status === 'error')
+  const skin = skins.find((s) => s.id === id);
+
+  if (!skin && state.status === 'loading')
+    return <p role="status">Loading skin…</p>;
+  if (!skin && state.status === 'error')
     return (
       <div role="alert">
         <p>Could not load the skin.</p>
         <button onClick={retry}>Retry</button> <Link to={list}>All skins</Link>
       </div>
     );
-  const skin =
-    state.status === 'ready' ? state.skins.find((s) => s.id === id) : undefined;
   if (!skin)
     return (
       <>

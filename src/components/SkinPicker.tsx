@@ -5,9 +5,10 @@ import { useSkins } from '../hooks/useSkins.ts';
 
 export function SkinPicker() {
   const [params, setParams] = useSearchParams();
-  const category = params.get('category') ?? '';
+  const param = params.get('category') ?? '';
+  const category = param === 'all' ? '' : param;
   const all = useSkinList();
-  const filtered = useSkins(category, category !== '');
+  const filtered = useSkins(category, category !== '', all.remember);
   const { state } = category ? filtered : all;
   const known =
     all.state.status === 'ready' ? all.state.skins.map((s) => s.category) : [];
@@ -36,6 +37,12 @@ export function SkinPicker() {
           </option>
         ))}
       </select>
+      {category && all.state.status === 'error' && state.status !== 'error' && (
+        <div role="alert">
+          <p>Could not load the full catalog.</p>
+          <button onClick={all.retry}>Retry</button>
+        </div>
+      )}
       {state.status === 'loading' && <p role="status">Loading skins…</p>}
       {state.status === 'empty' && <p>No skins found.</p>}
       {state.status === 'error' && (

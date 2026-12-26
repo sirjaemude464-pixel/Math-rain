@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 
 const luminance = (rgb: string) => {
   const [r, g, b] = (rgb.match(/\d+/g) ?? []).slice(0, 3).map((v) => {
@@ -9,7 +9,7 @@ const luminance = (rgb: string) => {
 };
 
 test('links are readable in both themes', async ({ page }) => {
-  await page.goto('/skins');
+  await page.goto('skins');
   const link = page.getByRole('link', { name: 'Open Rocket' });
   await expect(link).toBeVisible();
   for (const theme of ['light', 'dark']) {

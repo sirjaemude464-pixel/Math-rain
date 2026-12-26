@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 
 const SKINS = '**/api/skins*';
 const garden = (page: import('@playwright/test').Page) =>
@@ -9,9 +9,9 @@ test('a failed load can be retried without reloading the page', async ({
 }) => {
   let failing = true;
   await page.route(SKINS, (route) =>
-    failing ? route.fulfill({ status: 500, body: '{}' }) : route.continue(),
+    failing ? route.fulfill({ status: 500, body: '{}' }) : route.fallback(),
   );
-  await page.goto('/skins');
+  await page.goto('skins');
   await expect(page.getByRole('alert')).toBeVisible();
   failing = false;
   await page.getByRole('button', { name: 'Retry' }).click();
@@ -25,9 +25,9 @@ test('fast category changes show the latest choice', async ({ page }) => {
     ) {
       await new Promise((resolve) => setTimeout(resolve, 1000));
     }
-    await route.continue().catch(() => undefined);
+    await route.fallback().catch(() => undefined);
   });
-  await page.goto('/skins');
+  await page.goto('skins');
   const select = page.getByRole('combobox', { name: 'Category' });
   await select.selectOption('nature');
   await select.selectOption('space');

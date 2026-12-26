@@ -2,7 +2,13 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'e2e',
-  use: { baseURL: 'http://localhost:4173' },
+  forbidOnly: !!process.env.CI,
+  reporter: [['list'], ['html', { open: 'never' }]],
+  use: {
+    baseURL: 'http://localhost:4173/Math-rain/',
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+  },
   webServer: [
     {
       command: 'node server/skinsServer.ts',
@@ -10,10 +16,8 @@ export default defineConfig({
       env: { PORT: '4100', MOCK_DELAY_MS: '0', MOCK_FAIL: '0' },
     },
     {
-      command: 'npm run build && npm run preview -- --port 4173 --strictPort',
-      url: 'http://localhost:4173',
-      env: { VITE_API_URL: 'http://localhost:4100' },
-      timeout: 120000,
+      command: 'node server/pagesServer.ts',
+      url: 'http://localhost:4173/Math-rain/',
     },
   ],
 });

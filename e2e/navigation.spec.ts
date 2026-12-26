@@ -1,7 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 
 test('back keeps the filter and forward reopens the skin', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.getByRole('link', { name: 'Skins' }).click();
   const select = page.getByRole('combobox', { name: 'Category' });
   await select.selectOption('space');
@@ -17,7 +17,7 @@ test('back keeps the filter and forward reopens the skin', async ({ page }) => {
 });
 
 test('a direct skin link works on first visit and reload', async ({ page }) => {
-  await page.goto('/skins/rocket');
+  await page.goto('skins/rocket');
   const heading = page.getByRole('heading', { name: 'Rocket' });
   await expect(heading).toBeVisible();
   await page.reload();

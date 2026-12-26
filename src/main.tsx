@@ -15,7 +15,7 @@ createRoot(root).render(
     <SettingsProvider>
       <SkinProvider>
         <GameProvider>
-          <BrowserRouter>
+          <BrowserRouter basename={import.meta.env.BASE_URL}>
             <App />
           </BrowserRouter>
         </GameProvider>

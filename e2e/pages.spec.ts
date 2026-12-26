@@ -26,7 +26,7 @@ test('an unknown address leads back to the game', async ({ page }) => {
 
 test('a removed skin is explained', async ({ page }) => {
   await page.goto('skins/removed');
-  await expect(page.getByText('This skin no longer exists.')).toBeVisible();
+  await expect(page.getByText('Broken on purpose')).toBeVisible();
   await page.getByRole('link', { name: 'All skins' }).click();
   await expect(page.getByRole('link', { name: 'Open Rocket' })).toBeVisible();
 });
